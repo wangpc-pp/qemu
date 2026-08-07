@@ -17,6 +17,10 @@ tests += {
     'cflags': ['-nostdlib'],
     'qemu_args': ['-cpu', 'rv64,c=false'],
   },
+  'test-zvmatch.c': {
+    'cflags': ['-march=rv64gcv'],
+    'qemu_args': ['-cpu', 'max,zvmatch=true,rvv_ma_all_1s=true,rvv_ta_all_1s=true'],
+  },
 }
 
 if 'qemu-riscv64' in emulators
