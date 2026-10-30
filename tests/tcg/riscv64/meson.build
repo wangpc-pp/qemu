@@ -19,7 +19,21 @@ tests += {
   },
   'test-zvmatch.c': {
     'cflags': ['-march=rv64gcv'],
-    'qemu_args': ['-cpu', 'max,zvmatch=true,rvv_ma_all_1s=true,rvv_ta_all_1s=true'],
+    'qemu_args': ['-cpu', 'max,vlen=128,zvmatch=true,rvv_ma_all_1s=true,rvv_ta_all_1s=true'],
+  },
+}
+
+tests += {
+  'test-zvmatch.c': {
+    'test_name': 'test-zvmatch-vlen256',
+    'qemu_args': ['-cpu', 'max,vlen=256,zvmatch=true,rvv_ma_all_1s=true,rvv_ta_all_1s=true'],
+  },
+}
+
+tests += {
+  'test-zvmatch.c': {
+    'test_name': 'test-zvmatch-vlen512',
+    'qemu_args': ['-cpu', 'max,vlen=512,zvmatch=true,rvv_ma_all_1s=true,rvv_ta_all_1s=true'],
   },
 }
 

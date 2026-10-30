@@ -2030,7 +2030,7 @@ static const rv_opcode_data *decode_inst_opcode(rv_decode *dec, rv_isa isa)
                 case 47: return &op_vnclip_wv;
                 case 48: return &op_vwredsumu_vs;
                 case 49: return &op_vwredsum_vs;
-                case 52: return &op_vmmatch_vv;
+                case 52: return &op_vmmatch_vs;
                 case 53: return &op_vwsll_vv;
                 case 61: return &op_vwabda_vv;
                 case 62: return &op_vwabdau_vv;
