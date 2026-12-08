@@ -89,19 +89,19 @@ static size_t run_vs_##NAME(uint8_t *out, const uint8_t *initial,         \
     return vlmax;                                                         \
 }
 
-DEFINE_VS_RUNNER(e8mf8, "e8, mf8", "vle8.v", "e8, m4")
-DEFINE_VS_RUNNER(e8mf4, "e8, mf4", "vle8.v", "e8, m4")
-DEFINE_VS_RUNNER(e8mf2, "e8, mf2", "vle8.v", "e8, m4")
-DEFINE_VS_RUNNER(e8m1, "e8, m1", "vle8.v", "e8, m4")
-DEFINE_VS_RUNNER(e8m2, "e8, m2", "vle8.v", "e8, m4")
-DEFINE_VS_RUNNER(e8m4, "e8, m4", "vle8.v", "e8, m4")
-DEFINE_VS_RUNNER(e8m8, "e8, m8", "vle8.v", "e8, m4")
-DEFINE_VS_RUNNER(e16mf4, "e16, mf4", "vle16.v", "e16, m4")
-DEFINE_VS_RUNNER(e16mf2, "e16, mf2", "vle16.v", "e16, m4")
-DEFINE_VS_RUNNER(e16m1, "e16, m1", "vle16.v", "e16, m4")
-DEFINE_VS_RUNNER(e16m2, "e16, m2", "vle16.v", "e16, m4")
-DEFINE_VS_RUNNER(e16m4, "e16, m4", "vle16.v", "e16, m4")
-DEFINE_VS_RUNNER(e16m8, "e16, m8", "vle16.v", "e16, m4")
+DEFINE_VS_RUNNER(e8mf8, "e8, mf8", "vle8.v", "e8, m1")
+DEFINE_VS_RUNNER(e8mf4, "e8, mf4", "vle8.v", "e8, m1")
+DEFINE_VS_RUNNER(e8mf2, "e8, mf2", "vle8.v", "e8, m1")
+DEFINE_VS_RUNNER(e8m1, "e8, m1", "vle8.v", "e8, m1")
+DEFINE_VS_RUNNER(e8m2, "e8, m2", "vle8.v", "e8, m1")
+DEFINE_VS_RUNNER(e8m4, "e8, m4", "vle8.v", "e8, m1")
+DEFINE_VS_RUNNER(e8m8, "e8, m8", "vle8.v", "e8, m1")
+DEFINE_VS_RUNNER(e16mf4, "e16, mf4", "vle16.v", "e16, m1")
+DEFINE_VS_RUNNER(e16mf2, "e16, mf2", "vle16.v", "e16, m1")
+DEFINE_VS_RUNNER(e16m1, "e16, m1", "vle16.v", "e16, m1")
+DEFINE_VS_RUNNER(e16m2, "e16, m2", "vle16.v", "e16, m1")
+DEFINE_VS_RUNNER(e16m4, "e16, m4", "vle16.v", "e16, m1")
+DEFINE_VS_RUNNER(e16m8, "e16, m8", "vle16.v", "e16, m1")
 
 #define DEFINE_VX_RUNNER(NAME, VTYPE, LOAD, RS1)                         \
 static size_t run_vx_##NAME(uint8_t *out, const uint8_t *initial,        \
@@ -151,7 +151,7 @@ static size_t run_masked_##NAME(uint8_t *out, const uint8_t *initial,    \
         "vlm.v v1, (%[initial])\n\t"                                     \
         "vlm.v v0, (%[exec_mask])\n\t"                                   \
         "vle8.v v8, (%[query])\n\t"                                      \
-        "vsetvli zero, t0, e8, m4, tu, mu\n\t"                         \
+        "vsetvli zero, t0, e8, m1, tu, mu\n\t"                         \
         "vle8.v v16, (%[keys])\n\t"                                      \
         "vsetvli zero, %[vl], e8, m1, " TAIL_POLICY ", " MASK_POLICY    \
         "\n\t"                                                           \
@@ -209,7 +209,7 @@ static size_t run_masked_vs_vd_v0(uint8_t *out, const uint8_t *exec_mask,
         "vsetvli %[vlmax], t0, e8, m1, tu, mu\n\t"
         "vlm.v v0, (%[exec_mask])\n\t"
         "vle8.v v8, (%[query])\n\t"
-        "vsetvli zero, t0, e8, m4, tu, mu\n\t"
+        "vsetvli zero, t0, e8, m1, tu, mu\n\t"
         "vle8.v v16, (%[keys])\n\t"
         "vsetvli zero, %[vl], e8, m1, tu, mu\n\t"
         ".word %[insn]\n\t"
@@ -276,7 +276,7 @@ static size_t run_overlap_vs(uint8_t *out, const uint8_t *query,
         "li t0, -1\n\t"
         "vsetvli %[vlmax], t0, e8, m2, tu, mu\n\t"
         "vle8.v v8, (%[query])\n\t"
-        "vsetvli zero, t0, e8, m4, tu, mu\n\t"
+        "vsetvli zero, t0, e8, m1, tu, mu\n\t"
         "vle8.v v16, (%[keys])\n\t"
         "vsetvli zero, %[vl], e8, m2, tu, mu\n\t"
         ".word %[insn]\n\t"
@@ -388,17 +388,12 @@ static void test_all_lmul(void)
         run_vs_e16mf4, run_vs_e16mf2, run_vs_e16m1,
         run_vs_e16m2, run_vs_e16m4, run_vs_e16m8,
     };
-    size_t vlenb;
-    size_t first;
 
-    asm volatile("csrr %0, vlenb" : "=r"(vlenb));
-    first = vlenb < 16 ? 1 : 0;
-
-    for (size_t i = first; i < sizeof(e8_runners) / sizeof(e8_runners[0]);
+    for (size_t i = 0; i < sizeof(e8_runners) / sizeof(e8_runners[0]);
          i++) {
         check_vs_e8_lmul(e8_runners[i]);
     }
-    for (size_t i = first; i < sizeof(e16_runners) / sizeof(e16_runners[0]);
+    for (size_t i = 0; i < sizeof(e16_runners) / sizeof(e16_runners[0]);
          i++) {
         check_vs_e16_lmul(e16_runners[i]);
     }
@@ -704,26 +699,6 @@ static void test_scalar_key_registers(void)
     assert((out2[0] & 3) == 1);
 }
 
-static void try_vs_bad_key_alignment(void)
-{
-    asm volatile(
-        "vsetivli zero, 1, e8, m1, ta, ma\n\t"
-        ".word %[insn]"
-        :
-        : [insn] "i"(VMMATCH_VS(1, 8, 17, 1))
-        : "memory");
-}
-
-static void try_vs_key_group_overlap(void)
-{
-    asm volatile(
-        "vsetivli zero, 1, e8, m1, ta, ma\n\t"
-        ".word %[insn]"
-        :
-        : [insn] "i"(VMMATCH_VS(17, 8, 16, 1))
-        : "memory");
-}
-
 static void test_reserved_encodings(void)
 {
     expect_sigill(try_vx_e32);
@@ -738,24 +713,12 @@ static void test_reserved_encodings(void)
 
 int main(void)
 {
-    size_t vlenb;
     struct sigaction action = {
         .sa_handler = sigill_handler,
     };
 
     assert(sigemptyset(&action.sa_mask) == 0);
     assert(sigaction(SIGILL, &action, NULL) == 0);
-
-    asm volatile("csrr %0, vlenb" : "=r"(vlenb));
-    if (vlenb < 16) {
-        test_all_lmul();
-        test_mask_policy();
-        test_vstart_and_full_key_domain();
-        test_reserved_encodings();
-        expect_sigill(try_vs_bad_key_alignment);
-        expect_sigill(try_vs_key_group_overlap);
-        return 0;
-    }
 
     test_vx();
     test_scalar_key_registers();

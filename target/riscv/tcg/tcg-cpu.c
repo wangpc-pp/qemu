@@ -405,7 +405,7 @@ static void riscv_cpu_validate_v(CPURISCVState *env, RISCVCPUConfig *cfg,
     uint32_t min_vlen;
     uint32_t vlen = cfg->vlenb << 3;
 
-    if (riscv_has_ext(env, RVV)) {
+    if (riscv_has_ext(env, RVV) || cfg->ext_zvmatch) {
         min_vlen = 128;
     } else if (cfg->ext_zve64x) {
         min_vlen = 64;

@@ -40,14 +40,14 @@ _start:
     li      t4, 0x10
     bne     t3, t4, fail
 
-    /* All 16 byte keys participate, even with VLEN=32 and VL=5. */
+    /* All 16 byte keys in v31 participate, even with VL=5. */
     la      t2, keys8
-    vsetivli zero, 16, e8, m4, ta, ma
-    vle8.v  v16, (t2)
+    vsetivli zero, 16, e8, m1, ta, ma
+    vle8.v  v31, (t2)
     la      t2, query8
     vsetivli zero, 5, e8, m2, ta, ma
     vle8.v  v8, (t2)
-    .word   0xd28800d7 /* vmmatch.vs v1, v8, v16 */
+    .word   0xd28f80d7 /* vmmatch.vs v1, v8, v31 */
     la      t2, result
     vsm.v   v1, (t2)
     lbu     t3, 0(t2)
@@ -55,14 +55,14 @@ _start:
     li      t4, 0x02
     bne     t3, t4, fail
 
-    /* The eighth halfword key is beyond query VLMAX at VLEN=32. */
+    /* The eighth key in v17 is beyond VLMAX=4 at VLEN=128, LMUL=1/2. */
     la      t2, keys16
-    vsetivli zero, 8, e16, m4, ta, ma
-    vle16.v v16, (t2)
+    vsetivli zero, 8, e16, m1, ta, ma
+    vle16.v v17, (t2)
     la      t2, query16
-    vsetivli zero, 4, e16, m2, ta, ma
+    vsetivli zero, 4, e16, mf2, ta, ma
     vle16.v v8, (t2)
-    .word   0xd28800d7 /* vmmatch.vs v1, v8, v16 */
+    .word   0xd28880d7 /* vmmatch.vs v1, v8, v17 */
     la      t2, result
     vsm.v   v1, (t2)
     lbu     t3, 0(t2)
